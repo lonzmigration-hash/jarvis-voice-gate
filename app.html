@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS · voz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg:#0a0f14;
+    --bg-glow: radial-gradient(60% 50% at 50% -10%, rgba(79,209,255,.12), transparent 70%);
+    --surface:#121a22;
+    --surface-2:#182430;
+    --border:#22323f;
+    --text:#e9f2f8;
+    --text-dim:#7f95a5;
+    --accent:#4fd1ff;
+    --accent-strong:#9fe8ff;
+    --accent-dim:#173947;
+    --danger:#ff7a7a;
+    --danger-dim:#3a1c1c;
+    --success:#49e6a5;
+    --success-dim:#123626;
+    --radius:14px;
+    --radius-sm:9px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg) var(--bg-glow);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Sora',system-ui,-apple-system,sans-serif;
+    display:flex;
+    justify-content:center;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;}
+
+  .app{
+    width:100%;
+    max-width:560px;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    padding:18px 16px 28px;
+    gap:14px;
+  }
+
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 18px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    flex-shrink:0;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;}
+  .brand-mark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--accent-strong);}
+  .brand-sub{font-size:11px;color:var(--text-dim);letter-spacing:.04em;}
+  .status{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-dim);}
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--text-dim);transition:background .2s;}
+  .status-dot.on{background:var(--success);}
+  .status-dot.busy{background:var(--accent);animation:pulse 1.1s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  button.link-btn{
+    background:none;border:none;color:var(--text-dim);
+    font-family:inherit;font-size:11px;cursor:pointer;letter-spacing:.02em;
+    text-decoration:underline;text-underline-offset:3px;padding:0;
+  }
+  button.link-btn:hover{color:var(--accent-strong);}
+
+  /* ---------- Login / registro ---------- */
+  .auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;}
+  .card{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px 24px;}
+  .card h1{font-size:18px;margin:0 0 4px;font-weight:600;}
+  .card p.hint{margin:0 0 20px;font-size:13px;color:var(--text-dim);line-height:1.5;}
+  label{display:block;font-size:11px;color:var(--text-dim);letter-spacing:.05em;text-transform:uppercase;margin:0 0 6px;}
+  .field{margin-bottom:14px;}
+  input[type=email],input[type=password]{
+    width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    font-family:'IBM Plex Mono',monospace;font-size:13.5px;padding:11px 12px;border-radius:var(--radius-sm);outline:none;
+  }
+  input:focus{border-color:var(--accent);}
+  .primary-btn{
+    width:100%;background:var(--accent);color:#04141c;border:none;font-family:'Sora',sans-serif;font-weight:600;
+    font-size:14px;padding:12px;border-radius:var(--radius-sm);cursor:pointer;margin-top:6px;transition:filter .15s;
+  }
+  .primary-btn:hover{filter:brightness(1.08);}
+  .primary-btn:disabled{opacity:.5;cursor:default;}
+  .switch-mode{text-align:center;margin-top:16px;font-size:12.5px;color:var(--text-dim);}
+  .banner{font-size:12.5px;padding:10px 12px;border-radius:var(--radius-sm);margin-top:14px;line-height:1.5;display:none;}
+  .banner.show{display:block;}
+  .banner.error{background:var(--danger-dim);color:var(--danger);}
+  .banner.ok{background:var(--success-dim);color:var(--success);}
+  .banner.info{background:var(--accent-dim);color:var(--accent-strong);}
+
+  /* ---------- App principal ---------- */
+  .main{display:none;flex-direction:column;gap:14px;flex:1;min-height:0;}
+  .main.show{display:flex;}
+
+  .voice-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 18px;flex-shrink:0;}
+  .voice-card .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+  .voice-card h2{font-size:13px;margin:0;font-weight:600;letter-spacing:.02em;}
+  .pill{font-size:10.5px;padding:4px 9px;border-radius:99px;font-weight:600;letter-spacing:.03em;}
+  .pill.on{background:var(--success-dim);color:var(--success);}
+  .pill.off{background:var(--danger-dim);color:var(--danger);}
+  .pill.unknown{background:var(--surface-2);color:var(--text-dim);}
+  .secondary-btn{
+    width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+    font-family:'Sora',sans-serif;font-weight:600;font-size:13.5px;padding:11px;border-radius:var(--radius-sm);
+    cursor:pointer;transition:border-color .15s, background .15s;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .secondary-btn:hover{border-color:var(--accent);}
+  .secondary-btn:disabled{opacity:.5;cursor:default;}
+  .secondary-btn.recording{background:var(--danger-dim);border-color:var(--danger);color:var(--danger);}
+  .rec-progress{height:4px;border-radius:99px;background:var(--surface-2);margin-top:10px;overflow:hidden;display:none;}
+  .rec-progress.show{display:block;}
+  .rec-progress-bar{height:100%;background:var(--accent);width:0%;transition:width .1s linear;}
+
+  .chat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);flex:1;display:flex;flex-direction:column;min-height:0;padding:14px;gap:10px;}
+  .messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px;min-height:160px;}
+  .bubble-row{display:flex;flex-direction:column;max-width:85%;}
+  .bubble-row.user{align-self:flex-end;align-items:flex-end;}
+  .bubble-row.assistant{align-self:flex-start;align-items:flex-start;}
+  .bubble{padding:10px 13px;border-radius:var(--radius-sm);font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;}
+  .bubble-row.user .bubble{background:var(--accent-dim);color:var(--accent-strong);border:1px solid #244e5f;}
+  .bubble-row.assistant .bubble{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
+  .bubble-row.assistant .bubble.thinking{color:var(--text-dim);font-style:italic;}
+  .bubble-row.assistant .bubble.rejected{color:var(--danger);border-color:var(--danger-dim);}
+  .bubble-time{font-size:10px;color:var(--text-dim);margin-top:4px;padding:0 3px;}
+  .empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-dim);font-size:13px;text-align:center;gap:6px;padding:20px 10px;}
+  .empty-state .glyph{font-size:24px;color:var(--accent);}
+
+  .composer{display:flex;flex-direction:column;gap:8px;}
+  .composer textarea{
+    width:100%;resize:none;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);
+    outline:none;color:var(--text);font-family:'Sora',sans-serif;font-size:14px;line-height:1.4;padding:10px 12px;max-height:100px;
+  }
+  .composer textarea:focus{border-color:var(--accent);}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+  @media (prefers-reduced-motion: reduce){ .status-dot.busy{animation:none;} }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="brand-mark">J.A.R.V.I.S.</span>
+      <span class="brand-sub mono">verificación por voz</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="status"><span class="status-dot mono" id="statusDot"></span><span id="statusText">desconectado</span></div>
+      <button class="link-btn" id="logoutBtn" style="display:none;">salir</button>
+    </div>
+  </header>
+
+  <!-- LOGIN -->
+  <div class="auth-wrap" id="authWrap">
+    <div class="card">
+      <h1 id="authTitle">Iniciar sesión</h1>
+      <p class="hint" id="authHint">Usa el correo y la contraseña de tu cuenta de JARVIS.</p>
+      <div class="field"><label>Correo</label><input type="email" id="email" autocomplete="email"></div>
+      <div class="field"><label>Contraseña</label><input type="password" id="password" autocomplete="current-password"></div>
+      <button class="primary-btn" id="authSubmitBtn">Entrar</button>
+      <div class="banner" id="authBanner"></div>
+      <p class="switch-mode"><span id="switchModeText">¿No tienes cuenta todavía?</span> <button class="link-btn" id="switchModeBtn">Crear una</button></p>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div class="main" id="main">
+    <div class="voice-card">
+      <div class="row">
+        <h2>Tu huella de voz</h2>
+        <span class="pill unknown" id="pillEnrolado">revisando...</span>
+      </div>
+      <button class="secondary-btn" id="enrollBtn">🎙️ Grabar mi huella de voz (10 segundos)</button>
+      <div class="rec-progress" id="enrollProgressWrap"><div class="rec-progress-bar" id="enrollProgressBar"></div></div>
+      <div class="banner" id="enrollBanner"></div>
+    </div>
+
+    <div class="chat-card">
+      <div class="messages" id="messages">
+        <div class="empty-state" id="emptyState">
+          <div class="glyph">◈</div>
+          <div>Escribe un mensaje y grábate diciendo algo para verificar tu voz.<br>Solo así JARVIS te responde.</div>
+        </div>
+      </div>
+      <div class="composer">
+        <textarea id="composerInput" rows="1" placeholder="Escribe tu mensaje..."></textarea>
+        <button class="secondary-btn" id="talkBtn">🎤 Hablar y enviar (grabará 3 segundos)</button>
+        <div class="rec-progress" id="chatProgressWrap"><div class="rec-progress-bar" id="chatProgressBar"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+// --- Config de tu proyecto Supabase (clave pública) ---
+const SUPABASE_URL = "https://xppgzhbankvactqhqllp.supabase.co";
+const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhwcGd6aGJhbmt2YWN0cWhxbGxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxODE5NTMsImV4cCI6MjEwMjc1Nzk1M30.fhy84fhe6NZMnqH9wlhuBfkiZ-leM9QVfQ33-QNBrig";
+// Esta misma página se sirve desde el propio servicio de voz, así que
+// las llamadas a /enroll, /chat y /perfil son al mismo sitio (sin CORS).
+const VOICE_GATE_URL = window.location.origin;
+
+const DURACION_ENROLL_SEG = 10;
+const DURACION_CHAT_SEG = 3;
+
+let accessToken = null;
+let chatId = null;
+let isRegisterMode = false;
+
+const $ = (id) => document.getElementById(id);
+const authWrap = $("authWrap"), main = $("main");
+const authTitle = $("authTitle"), authHint = $("authHint"), authSubmitBtn = $("authSubmitBtn"), authBanner = $("authBanner");
+const emailInput = $("email"), passwordInput = $("password");
+const switchModeText = $("switchModeText"), switchModeBtn = $("switchModeBtn");
+const statusDot = $("statusDot"), statusText = $("statusText"), logoutBtn = $("logoutBtn");
+const pillEnrolado = $("pillEnrolado");
+const enrollBtn = $("enrollBtn"), enrollBanner = $("enrollBanner");
+const enrollProgressWrap = $("enrollProgressWrap"), enrollProgressBar = $("enrollProgressBar");
+const messagesEl = $("messages"), emptyState = $("emptyState");
+const composerInput = $("composerInput"), talkBtn = $("talkBtn");
+const chatProgressWrap = $("chatProgressWrap"), chatProgressBar = $("chatProgressBar");
+
+function setStatus(state){
+  statusDot.className = "status-dot mono" + (state==="on"?" on":state==="busy"?" busy":"");
+  statusText.textContent = state==="on"?"en línea":state==="busy"?"procesando...":"desconectado";
+}
+function showBanner(el, text, kind){ el.textContent = text; el.className = "banner show " + kind; }
+function hideBanner(el){ el.className = "banner"; }
+
+function updateAuthModeUI(){
+  if (isRegisterMode){
+    authTitle.textContent = "Crear cuenta";
+    authHint.textContent = "Elige el correo y la contraseña que usarás siempre para hablar con JARVIS.";
+    authSubmitBtn.textContent = "Crear cuenta";
+    switchModeText.textContent = "¿Ya tienes cuenta?";
+    switchModeBtn.textContent = "Iniciar sesión";
+  } else {
+    authTitle.textContent = "Iniciar sesión";
+    authHint.textContent = "Usa el correo y la contraseña de tu cuenta de JARVIS.";
+    authSubmitBtn.textContent = "Entrar";
+    switchModeText.textContent = "¿No tienes cuenta todavía?";
+    switchModeBtn.textContent = "Crear una";
+  }
+  hideBanner(authBanner);
+}
+switchModeBtn.addEventListener("click", () => { isRegisterMode = !isRegisterMode; updateAuthModeUI(); });
+
+function friendlyAuthError(status, body){
+  const msg = (body && (body.error_description || body.msg || body.error)) || "";
+  const low = msg.toLowerCase();
+  if (low.includes("invalid login") || status === 400) return "Correo o contraseña incorrectos.";
+  if (low.includes("already registered") || low.includes("already exists")) return "Ya existe una cuenta con ese correo. Prueba iniciar sesión.";
+  if (low.includes("password") && low.includes("least")) return "La contraseña es muy corta (mínimo 6 caracteres).";
+  if (low.includes("rate limit")) return "Demasiados intentos seguidos. Espera un minuto e inténtalo de nuevo.";
+  return msg || "Algo no salió bien. Inténtalo de nuevo.";
+}
+
+async function handleAuthSubmit(){
+  const email = emailInput.value.trim(), password = passwordInput.value;
+  if (!email || !password){ showBanner(authBanner, "Completa el correo y la contraseña.", "error"); return; }
+  authSubmitBtn.disabled = true; hideBanner(authBanner);
+  try{
+    if (isRegisterMode){
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, { method:"POST", headers:{"Content-Type":"application/json","apikey":ANON_KEY}, body: JSON.stringify({email,password}) });
+      const data = await res.json();
+      if (!res.ok){ showBanner(authBanner, friendlyAuthError(res.status, data), "error"); return; }
+      if (data.access_token){ accessToken = data.access_token; await enterApp(); }
+      else { showBanner(authBanner, "Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión aquí.", "ok"); isRegisterMode=false; updateAuthModeUI(); }
+    } else {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, { method:"POST", headers:{"Content-Type":"application/json","apikey":ANON_KEY}, body: JSON.stringify({email,password}) });
+      const data = await res.json();
+      if (!res.ok){ showBanner(authBanner, friendlyAuthError(res.status, data), "error"); return; }
+      accessToken = data.access_token;
+      await enterApp();
+    }
+  } catch(e){ showBanner(authBanner, "No pude conectar con el servidor. Revisa tu conexión a internet.", "error"); }
+  finally { authSubmitBtn.disabled = false; }
+}
+authSubmitBtn.addEventListener("click", handleAuthSubmit);
+passwordInput.addEventListener("keydown", (e)=>{ if(e.key==="Enter") handleAuthSubmit(); });
+
+async function enterApp(){
+  authWrap.style.display = "none";
+  main.className = "main show";
+  logoutBtn.style.display = "inline";
+  setStatus("on");
+  await refrescarEstadoHuella();
+}
+
+logoutBtn.addEventListener("click", () => {
+  accessToken = null; chatId = null;
+  messagesEl.innerHTML = ""; messagesEl.appendChild(emptyState);
+  main.className = "main";
+  authWrap.style.display = "flex";
+  logoutBtn.style.display = "none";
+  passwordInput.value = "";
+  setStatus("off");
+});
+
+async function refrescarEstadoHuella(){
+  try{
+    const res = await fetch(`${VOICE_GATE_URL}/perfil`, { headers: { "Authorization": "Bearer " + accessToken } });
+    if (!res.ok){ pillEnrolado.textContent = "sin verificar"; pillEnrolado.className = "pill unknown"; return; }
+    const data = await res.json();
+    if (data.enrolado){ pillEnrolado.textContent = "registrada"; pillEnrolado.className = "pill on"; }
+    else { pillEnrolado.textContent = "no registrada"; pillEnrolado.className = "pill off"; }
+  } catch(e){ pillEnrolado.textContent = "sin verificar"; pillEnrolado.className = "pill unknown"; }
+}
+
+// ---------------------------------------------------------------------------
+// GRABACIÓN DE AUDIO Y CODIFICACIÓN A WAV (sin librerías externas)
+// ---------------------------------------------------------------------------
+function mensajeErrorMicrofono(err){
+  const nombre = err && err.name;
+  if (nombre === "NotAllowedError" || nombre === "PermissionDeniedError")
+    return "Bloqueaste el permiso del micrófono. Dale click al candado/ícono en la barra de direcciones y permite el micrófono para este sitio.";
+  if (nombre === "NotFoundError" || nombre === "OverconstrainedError")
+    return "No encontré un micrófono conectado a esta computadora.";
+  if (nombre === "NotReadableError")
+    return "Otra aplicación está usando el micrófono ahora mismo. Ciérrala e intenta de nuevo.";
+  return "No pude acceder al micrófono (" + (nombre || "error desconocido") + ").";
+}
+
+function float32ToWavBlob(muestras, sampleRate){
+  const bytesPorMuestra = 2;
+  const buffer = new ArrayBuffer(44 + muestras.length * bytesPorMuestra);
+  const view = new DataView(buffer);
+
+  function escribirString(offset, str){ for (let i=0;i<str.length;i++) view.setUint8(offset+i, str.charCodeAt(i)); }
+
+  escribirString(0, "RIFF");
+  view.setUint32(4, 36 + muestras.length * bytesPorMuestra, true);
+  escribirString(8, "WAVE");
+  escribirString(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);          // PCM
+  view.setUint16(22, 1, true);          // mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * bytesPorMuestra, true);
+  view.setUint16(32, bytesPorMuestra, true);
+  view.setUint16(34, 16, true);         // 16 bits por muestra
+  escribirString(36, "data");
+  view.setUint32(40, muestras.length * bytesPorMuestra, true);
+
+  let offset = 44;
+  for (let i=0;i<muestras.length;i++, offset+=2){
+    const s = Math.max(-1, Math.min(1, muestras[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return new Blob([view], { type: "audio/wav" });
+}
+
+// Graba `segundos` de audio del micrófono y devuelve un Blob WAV.
+// onProgreso(fraccion 0..1) se llama mientras graba, para animar una barra.
+async function grabarWav(segundos, onProgreso){
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AudioContextCls();
+  const source = ctx.createMediaStreamSource(stream);
+  const processor = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks = [];
+
+  source.connect(processor);
+  processor.connect(ctx.destination); // necesario en algunos navegadores para que el processor corra
+
+  processor.onaudioprocess = (e) => {
+    chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  };
+
+  const inicio = performance.now();
+  await new Promise((resolve) => {
+    const intervalo = setInterval(() => {
+      const transcurrido = (performance.now() - inicio) / 1000;
+      if (onProgreso) onProgreso(Math.min(1, transcurrido / segundos));
+      if (transcurrido >= segundos){ clearInterval(intervalo); resolve(); }
+    }, 60);
+  });
+
+  processor.disconnect();
+  source.disconnect();
+  stream.getTracks().forEach((t) => t.stop());
+  const sampleRate = ctx.sampleRate;
+  await ctx.close();
+
+  const total = chunks.reduce((acc, c) => acc + c.length, 0);
+  const todas = new Float32Array(total);
+  let pos = 0;
+  for (const c of chunks){ todas.set(c, pos); pos += c.length; }
+
+  return float32ToWavBlob(todas, sampleRate);
+}
+
+function blobToBase64(blob){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// ENROLAMIENTO
+// ---------------------------------------------------------------------------
+enrollBtn.addEventListener("click", async () => {
+  enrollBtn.disabled = true;
+  hideBanner(enrollBanner);
+  enrollProgressWrap.className = "rec-progress show";
+  enrollBtn.classList.add("recording");
+  enrollBtn.textContent = "🔴 Grabando... habla con naturalidad";
+  try{
+    const wav = await grabarWav(DURACION_ENROLL_SEG, (f) => { enrollProgressBar.style.width = (f*100).toFixed(0) + "%"; });
+    enrollBtn.textContent = "Procesando...";
+    const audioB64 = await blobToBase64(wav);
+    const res = await fetch(`${VOICE_GATE_URL}/enroll`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + accessToken },
+      body: JSON.stringify({ audio: audioB64 }),
+    });
+    const data = await res.json();
+    if (!res.ok){ showBanner(enrollBanner, data.error || "No se pudo registrar tu voz.", "error"); }
+    else { showBanner(enrollBanner, "✓ " + data.mensaje, "ok"); await refrescarEstadoHuella(); }
+  } catch(e){
+    showBanner(enrollBanner, mensajeErrorMicrofono(e), "error");
+  } finally {
+    enrollBtn.disabled = false;
+    enrollBtn.classList.remove("recording");
+    enrollBtn.textContent = "🎙️ Grabar mi huella de voz (10 segundos)";
+    enrollProgressWrap.className = "rec-progress";
+    enrollProgressBar.style.width = "0%";
+  }
+});
+
+// ---------------------------------------------------------------------------
+// CHAT CON VERIFICACIÓN DE VOZ
+// ---------------------------------------------------------------------------
+function timeNow(){ return new Date().toLocaleTimeString("es", { hour:"2-digit", minute:"2-digit" }); }
+
+function addBubble(role, text, kind){
+  if (emptyState.parentElement) emptyState.remove();
+  const row = document.createElement("div");
+  row.className = "bubble-row " + role;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble" + (kind ? " " + kind : "");
+  bubble.textContent = text;
+  row.appendChild(bubble);
+  if (kind !== "thinking"){
+    const time = document.createElement("div");
+    time.className = "bubble-time mono";
+    time.textContent = timeNow();
+    row.appendChild(time);
+  }
+  messagesEl.appendChild(row);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return row;
+}
+
+function autoGrow(){ composerInput.style.height="auto"; composerInput.style.height = Math.min(composerInput.scrollHeight,100)+"px"; }
+composerInput.addEventListener("input", autoGrow);
+
+talkBtn.addEventListener("click", async () => {
+  const texto = composerInput.value.trim();
+  if (!texto){ composerInput.focus(); return; }
+
+  talkBtn.disabled = true;
+  talkBtn.classList.add("recording");
+  talkBtn.textContent = "🔴 Grabando... di algo con tu voz";
+  chatProgressWrap.className = "rec-progress show";
+  setStatus("busy");
+
+  let wav;
+  try{
+    wav = await grabarWav(DURACION_CHAT_SEG, (f) => { chatProgressBar.style.width = (f*100).toFixed(0)+"%"; });
+  } catch(e){
+    addBubble("assistant", mensajeErrorMicrofono(e), "rejected");
+    resetTalkBtn();
+    return;
+  }
+
+  addBubble("user", texto, null);
+  composerInput.value = ""; autoGrow();
+  const thinkingRow = addBubble("assistant", "Verificando tu voz...", "thinking");
+
+  try{
+    const audioB64 = await blobToBase64(wav);
+    const res = await fetch(`${VOICE_GATE_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + accessToken },
+      body: JSON.stringify({ message: texto, chat_id: chatId, audio: audioB64 }),
+    });
+    const data = await res.json();
+    thinkingRow.remove();
+
+    if (res.status === 401){ addBubble("assistant", "Tu sesión expiró. Cierra sesión y entra de nuevo.", "rejected"); return; }
+    if (res.status === 403){ addBubble("assistant", "Tu voz no coincidió con tu huella registrada (similitud " + (data.score ?? "?") + "). Intenta de nuevo hablando claro y cerca del micrófono.", "rejected"); return; }
+    if (res.status === 412){ addBubble("assistant", "Todavía no registraste tu huella de voz — hazlo arriba antes de chatear.", "rejected"); return; }
+    if (res.status === 429){ addBubble("assistant", data.error || "Demasiados intentos fallidos. Espera unos minutos.", "rejected"); return; }
+    if (!res.ok){ addBubble("assistant", "Hubo un problema: " + (data.error || "error desconocido"), "rejected"); return; }
+
+    chatId = data.chat_id || chatId;
+    addBubble("assistant", data.reply || "(sin respuesta)", null);
+  } catch(e){
+    thinkingRow.remove();
+    addBubble("assistant", "No pude comunicarme con JARVIS. Revisa tu conexión a internet.", "rejected");
+  } finally {
+    resetTalkBtn();
+  }
+});
+
+function resetTalkBtn(){
+  talkBtn.disabled = false;
+  talkBtn.classList.remove("recording");
+  talkBtn.textContent = "🎤 Hablar y enviar (grabará 3 segundos)";
+  chatProgressWrap.className = "rec-progress";
+  chatProgressBar.style.width = "0%";
+  setStatus("on");
+  composerInput.focus();
+}
+
+updateAuthModeUI();
+setStatus("off");
+})();
+</script>
+</body>
+</html>

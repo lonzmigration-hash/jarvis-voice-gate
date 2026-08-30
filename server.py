@@ -51,7 +51,7 @@ import librosa
 import numpy as np
 import soundfile as sf
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from resemblyzer import VoiceEncoder
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
@@ -321,9 +321,36 @@ async def chat(request: Request):
         return JSONResponse({"error": "Tu voz se verificó, pero no pude contactar a JARVIS (Fase 2)."}, status_code=502)
 
 
+@app.get("/perfil")
+async def perfil(request: Request):
+    usuario = await obtener_usuario(request.headers.get("authorization"))
+    if not usuario:
+        return JSONResponse({"error": "Token inválido o expirado."}, status_code=401)
+    huella = await obtener_huella_guardada(usuario["id"])
+    return {"enrolado": huella is not None}
+
+
 @app.get("/salud")
 async def salud():
     return {"ok": True}
+
+
+# ----------------------------------------------------------------------------
+# Página web servida por este mismo servicio (mismo origen => sin líos de
+# CORS con /enroll y /chat, y HTTPS real => el navegador sí deja usar el
+# micrófono, a diferencia de un archivo abierto con doble clic).
+# ----------------------------------------------------------------------------
+_RUTA_INDEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.html")
+try:
+    with open(_RUTA_INDEX, encoding="utf-8") as f:
+        _INDEX_HTML = f.read()
+except FileNotFoundError:
+    _INDEX_HTML = "<h1>Falta app.html</h1><p>Sube app.html junto a server.py en el repositorio.</p>"
+
+
+@app.get("/", response_class=HTMLResponse)
+async def index():
+    return _INDEX_HTML
 
 
 if __name__ == "__main__":
