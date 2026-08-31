@@ -43,6 +43,7 @@
 
 import base64
 import io
+import json
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -51,7 +52,7 @@ import librosa
 import numpy as np
 import soundfile as sf
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from resemblyzer import VoiceEncoder
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
@@ -306,19 +307,58 @@ async def chat(request: Request):
         return JSONResponse({"error": "La voz no coincide con la huella registrada.", "score": round(score, 4)}, status_code=403)
 
     # -------- Voz verificada: recién ahora se contacta a jarvis-chat (Fase 2) --------
+    # jarvis-chat ahora responde en modo streaming (SSE) cuando todo va bien —
+    # aquí simplemente reenviamos ese mismo stream tal cual al navegador, sin
+    # esperar a que termine, para que JARVIS empiece a hablar cuanto antes.
+    # Si jarvis-chat responde con un error normal (JSON), se reenvía igual.
+    cliente_arriba = httpx.AsyncClient(timeout=60)
+    peticion_stream = cliente_arriba.stream(
+        "POST",
+        JARVIS_CHAT_URL,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": request.headers.get("authorization"),
+        },
+        json={
+            "message": mensaje,
+            "chat_id": chat_id,
+            "client_time_iso": cuerpo.get("client_time_iso"),
+        },
+    )
     try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            resp = await client.post(
-                JARVIS_CHAT_URL,
-                headers={
-                    "Content-Type": "application/json",
-                    "Authorization": request.headers.get("authorization"),
-                },
-                json={"message": mensaje, "chat_id": chat_id},
-            )
-        return JSONResponse(resp.json(), status_code=resp.status_code)
+        resp_arriba = await peticion_stream.__aenter__()
     except httpx.HTTPError:
+        await cliente_arriba.aclose()
         return JSONResponse({"error": "Tu voz se verificó, pero no pude contactar a JARVIS (Fase 2)."}, status_code=502)
+
+    content_type = resp_arriba.headers.get("content-type", "")
+    if content_type.startswith("text/event-stream"):
+
+        async def generador_stream():
+            try:
+                async for trozo in resp_arriba.aiter_bytes():
+                    yield trozo
+            finally:
+                await peticion_stream.__aexit__(None, None, None)
+                await cliente_arriba.aclose()
+
+        return StreamingResponse(
+            generador_stream(),
+            status_code=resp_arriba.status_code,
+            media_type="text/event-stream",
+            headers={"cache-control": "no-cache"},
+        )
+
+    # No es un stream (típicamente un error de jarvis-chat en JSON normal).
+    cuerpo_bytes = await resp_arriba.aread()
+    status_code = resp_arriba.status_code
+    await peticion_stream.__aexit__(None, None, None)
+    await cliente_arriba.aclose()
+    try:
+        datos = json.loads(cuerpo_bytes)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        datos = {"error": cuerpo_bytes.decode("utf-8", errors="replace")}
+    return JSONResponse(datos, status_code=status_code)
 
 
 @app.get("/perfil")
