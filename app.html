@@ -5,32 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JARVIS · voz</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
   :root{
-    --bg:#0a0f14;
-    --bg-glow: radial-gradient(60% 50% at 50% -10%, rgba(79,209,255,.12), transparent 70%);
-    --surface:#121a22;
-    --surface-2:#182430;
-    --border:#22323f;
+    --bg:#070b10;
+    --bg-glow:
+      radial-gradient(50% 40% at 50% -6%, rgba(79,209,255,.16), transparent 70%),
+      radial-gradient(45% 35% at 85% 100%, rgba(139,123,255,.10), transparent 70%);
+    --grid: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 44px),
+            repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 44px);
+    --surface:#10161d;
+    --surface-2:#161f28;
+    --border:#212e3a;
+    --border-soft:#192431;
     --text:#e9f2f8;
-    --text-dim:#7f95a5;
+    --text-dim:#7c93a3;
     --accent:#4fd1ff;
-    --accent-strong:#9fe8ff;
-    --accent-dim:#173947;
-    --danger:#ff7a7a;
+    --accent-strong:#a9ecff;
+    --accent-dim:#153542;
+    --accent2:#8b7bff;
+    --danger:#ff8080;
     --danger-dim:#3a1c1c;
     --success:#49e6a5;
     --success-dim:#123626;
-    --radius:14px;
-    --radius-sm:9px;
+    --radius:16px;
+    --radius-sm:10px;
   }
 
   *{box-sizing:border-box;}
   html,body{height:100%;}
   body{
     margin:0;
-    background:var(--bg) var(--bg-glow);
+    background:var(--bg) var(--grid), var(--bg) var(--bg-glow);
     background-attachment:fixed;
     color:var(--text);
     font-family:'Sora',system-ui,-apple-system,sans-serif;
@@ -39,15 +45,16 @@
     -webkit-font-smoothing:antialiased;
   }
   .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;}
+  .display{font-family:'Orbitron',system-ui,sans-serif;}
 
-  .app{width:100%;max-width:560px;min-height:100dvh;display:flex;flex-direction:column;padding:18px 16px 28px;gap:14px;}
+  .app{width:100%;max-width:520px;min-height:100dvh;display:flex;flex-direction:column;padding:16px 14px 24px;gap:12px;}
 
-  header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);flex-shrink:0;gap:10px;}
-  .brand{display:flex;align-items:baseline;gap:10px;min-width:0;}
-  .brand-mark{font-weight:700;letter-spacing:.14em;font-size:15px;color:var(--accent-strong);white-space:nowrap;}
-  .brand-sub{font-size:11px;color:var(--text-dim);letter-spacing:.04em;white-space:nowrap;}
-  .header-actions{display:flex;align-items:center;gap:14px;flex-shrink:0;}
-  button.link-btn{background:none;border:none;color:var(--text-dim);font-family:inherit;font-size:11px;cursor:pointer;letter-spacing:.02em;text-decoration:underline;text-underline-offset:3px;padding:0;white-space:nowrap;}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;flex-shrink:0;gap:10px;}
+  .brand{display:flex;align-items:baseline;gap:9px;min-width:0;}
+  .brand-mark{font-family:'Orbitron',system-ui,sans-serif;font-weight:700;letter-spacing:.2em;font-size:14px;color:var(--accent-strong);white-space:nowrap;text-shadow:0 0 18px rgba(79,209,255,.45);}
+  .brand-sub{font-size:10.5px;color:var(--text-dim);letter-spacing:.06em;white-space:nowrap;text-transform:uppercase;}
+  .header-actions{display:flex;align-items:center;gap:16px;flex-shrink:0;}
+  button.link-btn{background:none;border:none;color:var(--text-dim);font-family:inherit;font-size:11px;cursor:pointer;letter-spacing:.02em;padding:0;white-space:nowrap;transition:color .15s;}
   button.link-btn:hover{color:var(--accent-strong);}
 
   /* ---------- Login ---------- */
@@ -72,35 +79,42 @@
   .main{display:none;flex-direction:column;gap:14px;flex:1;min-height:0;}
   .main.show{display:flex;}
 
-  .voice-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;flex-shrink:0;}
-  .voice-card .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
-  .voice-card h2{font-size:13px;margin:0;font-weight:600;letter-spacing:.02em;}
-  .pill{font-size:10.5px;padding:4px 9px;border-radius:99px;font-weight:600;letter-spacing:.03em;}
+  .voice-card{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:99px;padding:8px 8px 8px 16px;flex-shrink:0;display:flex;align-items:center;gap:10px;}
+  .voice-card .row{display:flex;align-items:center;gap:8px;flex:1;min-width:0;}
+  .voice-card h2{font-size:11.5px;margin:0;font-weight:500;color:var(--text-dim);letter-spacing:.02em;white-space:nowrap;}
+  .pill{font-size:10px;padding:3px 9px;border-radius:99px;font-weight:600;letter-spacing:.03em;flex-shrink:0;}
   .pill.on{background:var(--success-dim);color:var(--success);}
   .pill.off{background:var(--danger-dim);color:var(--danger);}
-  .pill.unknown{background:var(--surface-2);color:var(--text-dim);}
-  .secondary-btn{width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--border);font-family:'Sora',sans-serif;font-weight:600;font-size:13.5px;padding:11px;border-radius:var(--radius-sm);cursor:pointer;transition:border-color .15s;display:flex;align-items:center;justify-content:center;gap:8px;}
-  .secondary-btn:hover{border-color:var(--accent);}
+  .pill.unknown{background:var(--surface);color:var(--text-dim);}
+  .secondary-btn{flex-shrink:0;background:var(--surface);color:var(--text);border:1px solid var(--border);font-family:'Sora',sans-serif;font-weight:600;font-size:12px;padding:8px 14px;border-radius:99px;cursor:pointer;transition:border-color .15s,color .15s;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;}
+  .secondary-btn:hover{border-color:var(--accent);color:var(--accent-strong);}
   .secondary-btn:disabled{opacity:.5;cursor:default;}
   .secondary-btn.recording{background:var(--danger-dim);border-color:var(--danger);color:var(--danger);}
-  .rec-progress{height:4px;border-radius:99px;background:var(--surface-2);margin-top:10px;overflow:hidden;display:none;}
+  .rec-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:99px;background:transparent;overflow:hidden;display:none;}
   .rec-progress.show{display:block;}
   .rec-progress-bar{height:100%;background:var(--accent);width:0%;transition:width .1s linear;}
+  .voice-card{position:relative;}
 
-  /* ---------- Estado del asistente (manos libres) ---------- */
-  .listen-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;flex-shrink:0;}
-  .listen-row{display:flex;align-items:center;gap:12px;}
-  .listen-orb{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--surface-2);border:1px solid var(--border);transition:background .2s, border-color .2s;}
-  .listen-orb.dormido{background:var(--surface-2);}
-  .listen-orb.despierto{background:var(--success-dim);border-color:var(--success);animation:orb-pulse 1.4s ease-in-out infinite;}
-  .listen-orb.hablando{background:var(--accent-dim);border-color:var(--accent);}
-  .listen-orb.apagado{background:var(--danger-dim);border-color:var(--danger-dim);}
-  @keyframes orb-pulse{0%,100%{box-shadow:0 0 0 0 rgba(73,230,165,.35);}50%{box-shadow:0 0 0 8px rgba(73,230,165,0);}}
-  .listen-text{flex:1;min-width:0;}
-  .listen-title{font-size:13.5px;font-weight:600;margin:0 0 2px;}
-  .listen-sub{font-size:11.5px;color:var(--text-dim);margin:0;}
-  .listen-caption{margin-top:10px;font-size:12.5px;color:var(--text-dim);font-style:italic;min-height:1.4em;}
-  .listen-commands{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--text-dim);line-height:1.8;}
+  /* ---------- Estado del asistente (manos libres) — la pieza central ---------- */
+  .listen-card{flex-shrink:0;padding:34px 18px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;}
+  .listen-row{display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .listen-orb{
+    position:relative;width:88px;height:88px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:30px;
+    background:radial-gradient(60% 60% at 35% 30%, var(--surface-2), var(--surface) 75%);
+    border:1px solid var(--border);
+    transition:background .25s, border-color .25s, box-shadow .25s;
+  }
+  .listen-orb.dormido{box-shadow:0 0 0 0 transparent;}
+  .listen-orb.despierto{border-color:var(--success);box-shadow:0 0 30px -4px rgba(73,230,165,.55);animation:orb-pulse 1.6s ease-in-out infinite;}
+  .listen-orb.hablando{border-color:var(--accent);box-shadow:0 0 34px -2px rgba(79,209,255,.6);}
+  .listen-orb.apagado{border-color:var(--border-soft);opacity:.6;}
+  @keyframes orb-pulse{0%,100%{box-shadow:0 0 22px -4px rgba(73,230,165,.45);}50%{box-shadow:0 0 40px 2px rgba(73,230,165,.35);}}
+  .listen-text{min-width:0;}
+  .listen-title{font-family:'Orbitron',system-ui,sans-serif;font-size:15px;font-weight:600;letter-spacing:.04em;margin:0 0 4px;}
+  .listen-sub{font-size:12.5px;color:var(--text-dim);margin:0;}
+  .listen-caption{font-size:13px;color:var(--accent-strong);font-style:italic;min-height:1.4em;}
+  .listen-commands{margin-top:4px;padding-top:14px;border-top:1px solid var(--border-soft);font-size:11px;color:var(--text-dim);line-height:1.9;width:100%;}
   .listen-commands b{color:var(--accent-strong);font-weight:600;}
 
   .chat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);flex:1;display:flex;flex-direction:column;min-height:0;padding:14px;gap:10px;}
@@ -340,11 +354,12 @@ function elegirVozEspanol(){
 
 // Habla el texto y AVISA cuando termina (para poder dejar de ignorar el
 // micrófono justo después, y no quedarnos sordos más tiempo del necesario).
+// OJO: no cancela una locución anterior — eso lo maneja la cola de abajo,
+// que llama a esto una frase a la vez, en orden.
 function hablarYEsperar(texto){
   return new Promise((resolve) => {
     if (!ttsEnabled || !texto || !("speechSynthesis" in window)){ resolve(); return; }
     try{
-      speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(texto);
       utter.lang = "es-ES";
       const voz = elegirVozEspanol();
@@ -356,10 +371,69 @@ function hablarYEsperar(texto){
   });
 }
 
+// ---------------------------------------------------------------------------
+// COLA DE VOZ: la respuesta llega en pedazos (streaming) y cada oración se
+// habla apenas está completa, sin esperar a que Claude termine de generar
+// el resto — así JARVIS "habla mientras piensa" y se siente mucho más
+// rápido. hablarYEsperar() solo dice una frase; esta cola las ordena.
+// ---------------------------------------------------------------------------
+let colaHabla = [];
+let reproduciendoHabla = false;
+
+function encolarHabla(texto){
+  if (!texto || !texto.trim()) return;
+  colaHabla.push(texto.trim());
+  if (!reproduciendoHabla) reproducirSiguienteEnCola();
+}
+
+async function reproducirSiguienteEnCola(){
+  if (reproduciendoHabla) return;
+  reproduciendoHabla = true;
+  while (colaHabla.length > 0){
+    const frase = colaHabla.shift();
+    await hablarYEsperar(frase);
+  }
+  reproduciendoHabla = false;
+}
+
+function esperarColaVacia(){
+  return new Promise((resolve) => {
+    const revisar = () => {
+      if (!reproduciendoHabla && colaHabla.length === 0) resolve();
+      else setTimeout(revisar, 50);
+    };
+    revisar();
+  });
+}
+
+function vaciarColaHabla(){
+  colaHabla = [];
+  try{ speechSynthesis.cancel(); }catch(e){}
+}
+
+// Encuentra el primer punto/!/? seguido de espacio (o fin del pedazo de
+// texto recibido hasta ahora) que no sea parte de un número decimal (ej.
+// "19.9°C" no debe cortarse ahí). Cortar también al final del pedazo
+// recibido (no solo cuando ya hay un espacio después) es a propósito: así
+// una respuesta corta de una sola oración también se habla enseguida, en
+// vez de esperar a que termine TODA la respuesta para empezar a hablar.
+function extraerProximaOracion(buffer){
+  const re = /[.!?]+(?=\s|$)/g;
+  let m;
+  while ((m = re.exec(buffer)) !== null){
+    const pos = m.index;
+    const antes = buffer[pos - 1];
+    if (buffer[pos] === "." && antes && /\d/.test(antes)) continue;
+    const fin = pos + m[0].length;
+    return { oracion: buffer.slice(0, fin).trim(), resto: buffer.slice(fin).trim() };
+  }
+  return null;
+}
+
 ttsToggleBtn.addEventListener("click", () => {
   ttsEnabled = !ttsEnabled;
   ttsToggleBtn.textContent = ttsEnabled ? "🔊 voz activada" : "🔇 voz desactivada";
-  if (!ttsEnabled){ try{ speechSynthesis.cancel(); }catch(e){} }
+  if (!ttsEnabled) vaciarColaHabla();
 });
 
 // ---------------------------------------------------------------------------
@@ -389,28 +463,6 @@ function float32ToWavBlob(muestras, sampleRate){
     view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
   }
   return new Blob([view], { type: "audio/wav" });
-}
-
-// POST con límite de tiempo y lectura segura de la respuesta: si el
-// servidor devuelve algo que no es JSON válido (por ejemplo una página de
-// error mientras Render está "despertando" la instancia gratuita), esto lo
-// detecta y lo dice claramente, en vez de culpar siempre a tu internet.
-async function postConTiempoLimite(url, headers, cuerpo, timeoutMs){
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try{
-    const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(cuerpo), signal: controller.signal });
-    const texto = await res.text();
-    let data;
-    try{ data = texto ? JSON.parse(texto) : {}; }
-    catch(e){ return { parseError: true, status: res.status, raw: texto.slice(0, 200) }; }
-    return { ok: res.ok, status: res.status, data };
-  } catch(e){
-    if (e.name === "AbortError") return { timeout: true };
-    return { redError: true, error: e };
-  } finally{
-    clearTimeout(timer);
-  }
 }
 
 function blobToBase64(blob){
@@ -659,7 +711,7 @@ function procesarUtterance(textoOriginal){
 function apagarTodo(){
   estadoAsistente = "apagado";
   actualizarUIEstado();
-  try{ speechSynthesis.cancel(); } catch(e){}
+  vaciarColaHabla();
   if (reconocimiento){ try{ reconocimiento.stop(); }catch(e){} reconocimiento = null; }
   detenerCapturaContinua();
 }
@@ -686,7 +738,10 @@ function addBubble(role, text, kind){
     replay.className = "replay-btn";
     replay.title = "Escuchar de nuevo";
     replay.textContent = "🔊";
-    replay.addEventListener("click", () => hablarYEsperar(text));
+    // Lee bubble.textContent en el momento del clic (no el "text" de cuando
+    // se creó la burbuja) porque en las respuestas en vivo el texto se va
+    // completando después de que la burbuja ya existe.
+    replay.addEventListener("click", () => hablarYEsperar(bubble.textContent));
     wrap.appendChild(replay);
   }
   row.appendChild(wrap);
@@ -731,45 +786,124 @@ async function enviarMensajeManual(texto){
   await enviarConAudio(texto, wav);
 }
 
-async function enviarConAudio(texto, wav){
-  addBubble("user", texto, null);
-  const thinkingRow = addBubble("assistant", "Verificando tu voz...", "thinking");
+// Procesa la respuesta en vivo (SSE) de /chat: va mostrando el texto y
+// hablando cada oración apenas está completa, sin esperar al final.
+async function manejarRespuestaStream(res){
+  const bubbleRow = addBubble("assistant", "", null);
+  const bubbleEl = bubbleRow.querySelector(".bubble");
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let bufferSSE = "";
+  let bufferHabla = "";
+  let textoMostrado = "";
+  let huboError = false;
 
-  let textoRespuesta;
-  const audioB64 = await blobToBase64(wav);
-  const r = await postConTiempoLimite(
-    `${VOICE_GATE_URL}/chat`,
-    { "Content-Type": "application/json", "Authorization": "Bearer " + accessToken },
-    { message: texto, chat_id: chatId, audio: audioB64 },
-    60000,
-  );
-  thinkingRow.remove();
-
-  if (r.timeout){
-    textoRespuesta = "JARVIS tardó más de un minuto en responder. Si no lo usabas hace rato, la capa gratuita del servidor a veces tarda en 'despertar' — intenta de nuevo en unos segundos.";
-    addBubble("assistant", textoRespuesta, "rejected");
-  } else if (r.parseError){
-    textoRespuesta = "El servidor respondió algo que no pude leer (código " + r.status + "). Puede estar reiniciándose — intenta de nuevo en un momento.";
-    addBubble("assistant", textoRespuesta, "rejected");
-  } else if (r.redError){
-    textoRespuesta = "No pude comunicarme con JARVIS (" + (r.error && r.error.message ? r.error.message : "error de red") + "). Revisa tu conexión a internet.";
-    addBubble("assistant", textoRespuesta, "rejected");
-  } else if (r.status === 401){ textoRespuesta = "Tu sesión expiró. Cierra sesión y entra de nuevo."; addBubble("assistant", textoRespuesta, "rejected"); }
-  else if (r.status === 403){ textoRespuesta = "Tu voz no coincidió con tu huella registrada. Intenta de nuevo hablando claro y cerca del micrófono."; addBubble("assistant", textoRespuesta + " (similitud " + (r.data.score ?? "?") + ")", "rejected"); }
-  else if (r.status === 412){ textoRespuesta = "Todavía no registraste tu huella de voz. Hazlo arriba antes de chatear."; addBubble("assistant", textoRespuesta, "rejected"); }
-  else if (r.status === 429){ textoRespuesta = r.data.error || "Demasiados intentos fallidos. Espera unos minutos."; addBubble("assistant", textoRespuesta, "rejected"); }
-  else if (!r.ok){ textoRespuesta = "Hubo un problema: " + (r.data.error || "error desconocido"); addBubble("assistant", textoRespuesta, "rejected"); }
-  else{
-    chatId = r.data.chat_id || chatId;
-    textoRespuesta = r.data.reply || "(sin respuesta)";
-    addBubble("assistant", textoRespuesta, null);
+  function mostrar(t){
+    textoMostrado = t;
+    bubbleEl.textContent = t;
+    messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
-  // Mientras JARVIS habla, se ignora el micrófono para que no se escuche a
-  // sí mismo; al terminar, se descarta cualquier resto y sigue "despierto".
+  function procesarDelta(delta){
+    mostrar(textoMostrado + delta);
+    bufferHabla += delta;
+    let corte;
+    while ((corte = extraerProximaOracion(bufferHabla)) !== null){
+      encolarHabla(corte.oracion);
+      bufferHabla = corte.resto;
+    }
+    if (bufferHabla.length > 220){
+      const posEspacio = bufferHabla.lastIndexOf(" ", 220);
+      const cortePos = posEspacio > 40 ? posEspacio : 220;
+      encolarHabla(bufferHabla.slice(0, cortePos));
+      bufferHabla = bufferHabla.slice(cortePos).trim();
+    }
+  }
+
+  try{
+    while (true){
+      const { done, value } = await reader.read();
+      if (done) break;
+      bufferSSE += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = bufferSSE.indexOf("\n\n")) !== -1){
+        const bloque = bufferSSE.slice(0, idx);
+        bufferSSE = bufferSSE.slice(idx + 2);
+        const lineaDatos = bloque.split("\n").find((l) => l.startsWith("data:"));
+        if (!lineaDatos) continue;
+        let obj;
+        try{ obj = JSON.parse(lineaDatos.slice(5).trim()); } catch(e){ continue; }
+        if (typeof obj.delta === "string") procesarDelta(obj.delta);
+        else if (obj.error){
+          huboError = true;
+          mostrar("Hubo un problema generando la respuesta: " + obj.error);
+        } else if (obj.done){
+          chatId = obj.chat_id || chatId;
+          if (!textoMostrado.trim() && obj.reply) mostrar(obj.reply);
+        }
+      }
+    }
+  } catch(e){
+    if (!textoMostrado.trim()){ huboError = true; mostrar("Se interrumpió la respuesta de JARVIS a la mitad. Intenta de nuevo."); }
+  }
+
+  if (bufferHabla.trim()){ encolarHabla(bufferHabla.trim()); bufferHabla = ""; }
+  if (!textoMostrado.trim()) mostrar("Disculpe, Señor, no tengo una respuesta en este momento.");
+  if (huboError) bubbleEl.classList.add("rejected");
+  return textoMostrado;
+}
+
+async function enviarConAudio(texto, wav){
+  addBubble("user", texto, null);
+  // Se ignora el micrófono desde ya (mientras se verifica y se piensa la
+  // respuesta) para no confundirlo con lo que JARVIS dirá después.
   pausadoPorHabla = true;
   acumulandoAudio = false;
-  await hablarYEsperar(textoRespuesta);
+
+  const thinkingRow = addBubble("assistant", "Verificando tu voz...", "thinking");
+  const audioB64 = await blobToBase64(wav);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  let res = null;
+  let fallo = null;
+  try{
+    res = await fetch(`${VOICE_GATE_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + accessToken },
+      body: JSON.stringify({ message: texto, chat_id: chatId, audio: audioB64, client_time_iso: new Date().toISOString() }),
+      signal: controller.signal,
+    });
+  } catch(e){ fallo = e; }
+  clearTimeout(timer);
+  thinkingRow.remove();
+
+  if (fallo){
+    const textoRespuesta = fallo.name === "AbortError"
+      ? "JARVIS tardó más de un minuto en responder. Si no lo usabas hace rato, la capa gratuita del servidor a veces tarda en 'despertar' — intenta de nuevo en unos segundos."
+      : "No pude comunicarme con JARVIS (" + (fallo.message || "error de red") + "). Revisa tu conexión a internet.";
+    addBubble("assistant", textoRespuesta, "rejected");
+    encolarHabla(textoRespuesta);
+  } else {
+    const contentType = res.headers.get("content-type") || "";
+    if (contentType.startsWith("text/event-stream") && res.body){
+      await manejarRespuestaStream(res);
+    } else {
+      let data = {};
+      try{ data = await res.json(); } catch(e){}
+      let textoRespuesta;
+      if (res.status === 401) textoRespuesta = "Tu sesión expiró. Cierra sesión y entra de nuevo.";
+      else if (res.status === 403) textoRespuesta = "Tu voz no coincidió con tu huella registrada (similitud " + (data.score ?? "?") + "). Intenta de nuevo hablando claro y cerca del micrófono.";
+      else if (res.status === 412) textoRespuesta = "Todavía no registraste tu huella de voz. Hazlo arriba antes de chatear.";
+      else if (res.status === 429) textoRespuesta = data.error || "Demasiados intentos fallidos. Espera unos minutos.";
+      else textoRespuesta = "Hubo un problema: " + (data.error || ("código " + res.status));
+      addBubble("assistant", textoRespuesta, "rejected");
+      encolarHabla(textoRespuesta);
+    }
+  }
+
+  // Espera a que JARVIS termine de decir TODO lo que quedó en cola antes de
+  // volver a escuchar — así no se oye a sí mismo.
+  await esperarColaVacia();
   pausadoPorHabla = false;
   if (estadoAsistente === "despierto"){ chunksAudio = []; acumulandoAudio = true; }
 }
